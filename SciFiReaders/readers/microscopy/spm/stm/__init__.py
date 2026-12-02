@@ -1,7 +1,8 @@
 from .omicron_asc import AscReader
-from .nanonis_dat import NanonisDatReader
-from .nanonis_sxm import NanonisSXMReader
-from .nanonis_3ds import Nanonis3dsReader
+from . import Nanonis
+from . import Matrix_based
+from .Nanonis import *
+from .Matrix_based import *
 
-__all__ = ['AscReader', 'NanonisDatReader', 'Nanonis3dsReader', 'NanonisSXMReader']
-all_readers = [AscReader, NanonisDatReader, Nanonis3dsReader, NanonisSXMReader]
+__all__ = ['AscReader'] + Nanonis.__all__ + Matrix_based.__all__
+all_readers = [AscReader] + Nanonis.all_readers + Matrix_based.all_readers
