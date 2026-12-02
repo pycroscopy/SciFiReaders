@@ -241,3 +241,33 @@ Not yet verified with real files:
 ## Notes
 
 Modified and tested: Ganesh Narasimha, 30 Sept 2026
+
+---
+
+## Matrix based files
+
+These readers (folder `Matrix_based/`) read files exported from Scienta Omicron Matrix data, not the original
+`_mtrx` files. `sr.AutoReader` selects them from the file contents.
+
+| Reader | File | Dataset keys |
+|---|---|---|
+| `MatrixXYZReader` | `.xyz` height image | `Z` |
+| `MatrixIVReader` | `.csv` I(V) curve | `Current` (trace), `Current [bwd]` (retrace) |
+| `MatrixCITSReader` | `.csv` I(V) grid | `Current` (trace), `Current [bwd]` (retrace) |
+| `MatrixFlatReader` | flat file (`FLAT0100`), image or curve | `Z 3 forward up`, ... or `I(V) 3`, `I(V) 3 [bwd]` |
+
+```python
+import SciFiReaders as sr
+
+image = sr.AutoReader("image.xyz").read()['Z']
+grid = sr.MatrixCITSReader("grid.csv").read(size_nm=(10, 10))   # size is not in the file
+```
+
+- `.xyz`: rows in file order, row 0 is taken as the bottom; X and Y values are those of the file. Rows or columns
+  that are entirely zero become `NaN`, and so do the zeros at the right end of the first row with data (where a
+  partial scan stopped). Other zeros are kept.
+- CITS: without `size_nm` the axes are pixel numbers and `size_nm` in the metadata is `(nan, nan)`. The retrace is
+  assumed to use the same voltage axis as the trace.
+- Flat images: flipped by scan direction, so row 0 is the bottom and column 0 the left. Unmeasured points are `NaN`.
+- All metadata of the file is in `original_metadata`; values the file does not contain are `NaN`. Flat files keep the
+  instrument settings in `instrument_settings[section][name]` as `value` and `unit`.

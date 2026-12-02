@@ -8,7 +8,7 @@ import urllib.request
 
 sys.path.append("../../../../../SciFiReaders/")
 import SciFiReaders as sr
-from SciFiReaders.readers.microscopy.spm.stm.nanonis_base import Scan
+from SciFiReaders.readers.microscopy.spm.stm.Nanonis.nanonis_base import Scan
 
 root_path = "https://github.com/pycroscopy/SciFiDatasets/blob/main/data/microscopy/spm/stm/"
 
