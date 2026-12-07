@@ -83,6 +83,16 @@ class NoMatchReader:
         return False
 
 
+class NSIDReader:
+    """Stands in for an NSIDReader whose can_read() rejects the file."""
+
+    def __init__(self, file_path):
+        self.file_path = file_path
+
+    def can_read(self):
+        return False
+
+
 class TestMCPExport(unittest.TestCase):
     def test_read_file_exports_nexus_path(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
@@ -225,6 +235,38 @@ class TestMCPReaderSelection(unittest.TestCase):
                 r"ending in \.unknown.*NoMatchReader",
             ):
                 scifireaders_mcp._select_reader("sample.unknown")
+
+
+    def test_select_reader_falls_back_to_nsid_for_hdf5(self):
+        with mock.patch.object(
+            scifireaders_mcp,
+            "_load_reader_classes",
+            return_value=[NoMatchReader, NSIDReader],
+        ):
+            h5_reader, h5_matches = scifireaders_mcp._select_reader("sample.h5")
+            hdf5_reader, _ = scifireaders_mcp._select_reader("sample.HDF5")
+
+        self.assertIs(h5_reader, NSIDReader)
+        self.assertIs(hdf5_reader, NSIDReader)
+        self.assertEqual([reader["name"] for reader in h5_matches], ["NSIDReader"])
+
+    def test_select_reader_nsid_fallback_only_for_hdf5(self):
+        with mock.patch.object(
+            scifireaders_mcp,
+            "_load_reader_classes",
+            return_value=[NoMatchReader, NSIDReader],
+        ):
+            with self.assertRaisesRegex(TypeError, r"ending in \.txt"):
+                scifireaders_mcp._select_reader("sample.txt")
+
+    def test_select_reader_nsid_fallback_needs_nsid_reader(self):
+        with mock.patch.object(
+            scifireaders_mcp,
+            "_load_reader_classes",
+            return_value=[NoMatchReader],
+        ):
+            with self.assertRaisesRegex(TypeError, r"ending in \.h5.*NoMatchReader"):
+                scifireaders_mcp._select_reader("sample.h5")
 
 
 if __name__ == "__main__":

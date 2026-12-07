@@ -144,3 +144,12 @@ PEA_BDA_film.axz.zip
 
 
 notebooks/03_data_formats_and_converters/test_nsid.hf5
+
+# Local scratch files and test outputs
+DOCKERFILE
+uv.lock
+test.ipynb
+test_mcp_h5.py
+/test_*.h5
+/NionReader_Image_STO_HAADF.ndata
+/stains first_1.1.czi
