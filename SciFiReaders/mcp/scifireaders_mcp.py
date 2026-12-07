@@ -291,6 +291,13 @@ def _select_reader(file_path: str) -> tuple[type, list[Dict[str, Any]]]:
             matches.append(reader_cls)
 
     if not matches:
+        if file_suffix in {".h5", ".hdf5"}:
+            for reader_cls in reader_classes:
+                if reader_cls.__name__.lower() == "nsidreader":
+                    matches.append(reader_cls)
+                    break
+
+    if not matches:
         tried_readers = ", ".join(reader_cls.__name__ for reader_cls in reader_classes)
         suffix_detail = file_suffix or "<no suffix>"
         raise TypeError(
