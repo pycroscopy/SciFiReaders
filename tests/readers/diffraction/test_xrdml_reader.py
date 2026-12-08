@@ -12,6 +12,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 
 import numpy as np
 import sidpy
@@ -281,6 +283,83 @@ class TestXRDMLReader(unittest.TestCase):
     def test_no_intensity_data(self):
         with self.assertRaises(ValueError):
             self.read('no_data.xrdml')
+
+
+DATA_URL = ('https://raw.githubusercontent.com/pycroscopy/SciFiDatasets/'
+            'main/data/diffraction/xrd/')
+
+# Real PANalytical X'Pert PRO files (AlN film on oxidised Si, Cu K-alpha).
+# file name -> expected values
+REAL_FILES = {
+    'XRDMLReader_AlN_2ThetaOmega.xrdml': dict(
+        title='2Theta-Omega scan', axis='2Theta', start=35.01, end=69.99,
+        n_points=1750, values={0: 7.0, 1: 6.0, 875: 3.0, -1: 22.0},
+        start_time='2026-08-10T12:03:31-04:00'),
+    'XRDMLReader_AlN_RockingCurve.xrdml': dict(
+        title='Omega scan', axis='Omega', start=15.005, end=20.995,
+        n_points=600, values={0: 45.0, 1: 51.0, 300: 655.0, -1: 28.0},
+        start_time='2026-08-10T12:35:26-04:00'),
+    'XRDMLReader_AlN_XRR.xrdml': dict(
+        title='2Theta-Omega scan', axis='2Theta', start=0.0025, end=1.9975,
+        n_points=400, values={0: 529072.0, 1: 585902.0, 200: 4090.0, -1: 233.0},
+        start_time='2026-08-10T11:30:37-04:00'),
+}
+
+
+class TestXRDMLReaderRealFiles(unittest.TestCase):
+    """Checks against real instrument files hosted on SciFiDatasets."""
+
+    downloaded = []
+
+    @classmethod
+    def setUpClass(cls):
+        for name in REAL_FILES:
+            if os.path.exists(name):
+                continue
+            try:
+                urllib.request.urlretrieve(DATA_URL + name, name)
+            except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+                raise unittest.SkipTest(
+                    f"Test file unavailable from {DATA_URL + name}: {exc}") from exc
+            cls.downloaded.append(name)
+
+    @classmethod
+    def tearDownClass(cls):
+        for name in cls.downloaded:
+            if os.path.exists(name):
+                os.remove(name)
+
+    def test_real_files(self):
+        for name, exp in REAL_FILES.items():
+            with self.subTest(file=name):
+                datasets = XRDMLReader(name).read()
+                self.assertEqual(len(datasets), 1)
+                ds = datasets[0]
+                self.assertEqual(ds.title, exp['title'])
+                self.assertEqual(ds.units, 'counts')
+
+                dim = ds._axes[0]
+                self.assertEqual(dim.name, exp['axis'])
+                self.assertEqual(dim.units, 'deg')
+                self.assertEqual(len(dim.values), exp['n_points'])
+                self.assertAlmostEqual(float(dim.values[0]), exp['start'])
+                self.assertAlmostEqual(float(dim.values[-1]), exp['end'])
+
+                data = np.array(ds)
+                self.assertEqual(data.shape, (exp['n_points'],))
+                for index, value in exp['values'].items():
+                    self.assertEqual(data[index], value)
+
+                md = ds.original_metadata
+                self.assertAlmostEqual(md['wavelength'], 1.540598)
+                self.assertEqual(md['startTimeStamp'], exp['start_time'])
+                self.assertEqual(md['countingTime'], 1.0)
+
+    def test_auto_reader(self):
+        for name in REAL_FILES:
+            with self.subTest(file=name):
+                selected, _ = SciFiReaders.AutoReader.select(name)
+                self.assertIs(selected, XRDMLReader)
 
 
 if __name__ == '__main__':

@@ -22,6 +22,8 @@ tem_path = ('https://raw.githubusercontent.com/pycroscopy/SciFiDatasets/'
             'main/data/microscopy/em/tem/')
 afm_path = ('https://github.com/pycroscopy/SciFiDatasets/'
             'blob/main/data/microscopy/spm/afm/')
+xrd_path = ('https://raw.githubusercontent.com/pycroscopy/SciFiDatasets/'
+            'main/data/diffraction/xrd/')
 
 # (local file name, url, expected reader class name)
 CASES = [
@@ -45,6 +47,8 @@ CASES = [
      ('PTO_SS_00.h5',
      'https://www.dropbox.com/scl/fi/r4dcstilxsdg8un2nl7g0/PTO_SS_00.h5'
      '?rlkey=y4gmc0zq1vpvm8hzrigk5quy3&dl=1', 'ARhdf5Reader'),
+    ('XRDMLReader_AlN_2ThetaOmega.xrdml',
+     xrd_path + 'XRDMLReader_AlN_2ThetaOmega.xrdml', 'XRDMLReader'),
 ]
 
 # Files whose reader cannot currently be selected by AutoReader, with the
