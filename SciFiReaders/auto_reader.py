@@ -16,6 +16,7 @@ _EXTENSION_READER_MAP = {
     '.mrc': {'mrcreader'},
     '.ndata': {'nionreader'},
     '.spe': {'ramanspereader'},
+    '.xrdml': {'xrdmlreader'},
     '.gwy': {'gwyddionreader'},
     # extensions the MCP map was missing; add as needed
     '.asc': {'ascreader'}, '.dat': {'nanonisdatreader'},
