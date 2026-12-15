@@ -28,6 +28,7 @@ SciFiReaders.readers
 
    SID
    converters
+   diffraction
    generic
    microscopy
    spectroscopy
