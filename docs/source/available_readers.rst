@@ -102,6 +102,18 @@ Scanning probe microscopy: STM
    * - Omicron
      - ``.asc``
      - ``AscReader``
+   * - Matrix export: height image
+     - ``.xyz``
+     - ``MatrixXYZReader``
+   * - Matrix export: I(V) curve
+     - ``.csv``
+     - ``MatrixIVReader``
+   * - Matrix export: I(V) grid
+     - ``.csv``
+     - ``MatrixCITSReader``
+   * - Matrix flat file
+     - none (``FLAT0100`` content)
+     - ``MatrixFlatReader``
 
 Optical microscopy and spectroscopy
 -----------------------------------
